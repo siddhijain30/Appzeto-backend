@@ -1,0 +1,412 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Appzeto",
+  "dateExported": "2026-06-13T12:00:00.000Z",
+  "version": "1.1",
+  "folders": [
+    {
+      "_id": "fold_auth",
+      "name": "Auth",
+      "containerId": ""
+    },
+    {
+      "_id": "fold_bookings",
+      "name": "Bookings",
+      "containerId": ""
+    },
+    {
+      "_id": "fold_rooms",
+      "name": "Rooms",
+      "containerId": ""
+    },
+    {
+      "_id": "fold_users",
+      "name": "Users",
+      "containerId": ""
+    },
+    {
+      "_id": "fold_errors",
+      "name": "Error Cases",
+      "containerId": ""
+    }
+  ],
+  "requests": [
+    {
+      "_id": "req_register_user",
+      "containerId": "fold_auth",
+      "name": "1. Register User",
+      "url": "{{baseUrl}}/api/auth/register",
+      "method": "POST",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"username\": \"john_doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"user\"\n}"
+      }
+    },
+    {
+      "_id": "req_register_admin",
+      "containerId": "fold_auth",
+      "name": "2. Register Admin",
+      "url": "{{baseUrl}}/api/auth/register",
+      "method": "POST",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"username\": \"admin_user\",\n  \"email\": \"admin@example.com\",\n  \"password\": \"admin123\",\n  \"role\": \"admin\"\n}"
+      }
+    },
+    {
+      "_id": "req_login",
+      "containerId": "fold_auth",
+      "name": "3. Login",
+      "url": "{{baseUrl}}/api/auth/login",
+      "method": "POST",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+      }
+    },
+    {
+      "_id": "req_create_simple_booking",
+      "containerId": "fold_bookings",
+      "name": "4. Create Simple Booking",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Alpha_room_id_from_DB>\",\n  \"date\": \"2026-06-20\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"11:00\",\n  \"attendees\": 3,\n  \"purpose\": \"Team standup\"\n}"
+      }
+    },
+    {
+      "_id": "req_create_overlap",
+      "containerId": "fold_bookings",
+      "name": "5. Create Booking — Overlap Conflict Test",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Alpha_room_id>\",\n  \"date\": \"2026-06-20\",\n  \"startTime\": \"10:30\",\n  \"endTime\": \"11:30\",\n  \"attendees\": 2,\n  \"purpose\": \"Overlap test\"\n}"
+      }
+    },
+    {
+      "_id": "req_create_waitlist",
+      "containerId": "fold_bookings",
+      "name": "6. Create Booking — Join Waitlist",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Alpha_room_id>\",\n  \"date\": \"2026-06-20\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"11:00\",\n  \"attendees\": 2,\n  \"purpose\": \"Waiting for slot\",\n  \"joinWaitlist\": true\n}"
+      }
+    },
+    {
+      "_id": "req_create_recurring",
+      "containerId": "fold_bookings",
+      "name": "7. Create Recurring Weekly Booking",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Beta_room_id>\",\n  \"date\": \"2026-06-20\",\n  \"startTime\": \"14:00\",\n  \"endTime\": \"15:00\",\n  \"attendees\": 5,\n  \"purpose\": \"Weekly sync\",\n  \"recurrence\": {\n    \"type\": \"weekly\",\n    \"count\": 3\n  }\n}"
+      }
+    },
+    {
+      "_id": "req_create_idempotent",
+      "containerId": "fold_bookings",
+      "name": "8. Create Booking — With Idempotency Key",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "unique-key-abc-123"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Gamma_room_id>\",\n  \"date\": \"2026-06-21\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"10:00\",\n  \"attendees\": 10,\n  \"purpose\": \"Idempotency test\"\n}"
+      }
+    },
+    {
+      "_id": "req_list_bookings",
+      "containerId": "fold_bookings",
+      "name": "9. List Bookings (with filters + pagination)",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [
+        {
+          "name": "date",
+          "value": "2026-06-20"
+        },
+        {
+          "name": "page",
+          "value": "1"
+        },
+        {
+          "name": "limit",
+          "value": "5"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": ""
+      }
+    },
+    {
+      "_id": "req_cancel_booking",
+      "containerId": "fold_bookings",
+      "name": "10. Cancel a Booking",
+      "url": "{{baseUrl}}/api/bookings/<booking_id>/cancel",
+      "method": "PATCH",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": ""
+      }
+    },
+    {
+      "_id": "req_cancel_series",
+      "containerId": "fold_bookings",
+      "name": "11. Cancel Recurring Series (from a date onward)",
+      "url": "{{baseUrl}}/api/bookings/series/<seriesId>/cancel",
+      "method": "PATCH",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [
+        {
+          "name": "from",
+          "value": "2026-06-27"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": ""
+      }
+    },
+    {
+      "_id": "req_get_availability",
+      "containerId": "fold_rooms",
+      "name": "12. Get Room Availability",
+      "url": "{{baseUrl}}/api/rooms/availability",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [
+        {
+          "name": "date",
+          "value": "2026-06-20"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": ""
+      }
+    },
+    {
+      "_id": "req_get_credits",
+      "containerId": "fold_users",
+      "name": "13. Get My Credit Ledger",
+      "url": "{{baseUrl}}/api/users/me/credits",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [
+        {
+          "name": "week",
+          "value": "2026-06-20"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": ""
+      }
+    },
+    {
+      "_id": "req_err_exceed_capacity",
+      "containerId": "fold_errors",
+      "name": "14. Exceed Room Capacity",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Alpha_room_id>\",\n  \"date\": \"2026-06-22\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"11:00\",\n  \"attendees\": 10,\n  \"purpose\": \"Too many people\"\n}"
+      }
+    },
+    {
+      "_id": "req_err_outside_hours",
+      "containerId": "fold_errors",
+      "name": "15. Outside Working Hours",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Beta_room_id>\",\n  \"date\": \"2026-06-22\",\n  \"startTime\": \"08:00\",\n  \"endTime\": \"09:00\",\n  \"attendees\": 3,\n  \"purpose\": \"Early bird\"\n}"
+      }
+    },
+    {
+      "_id": "req_err_too_short",
+      "containerId": "fold_errors",
+      "name": "16. Booking Too Short (under 30 min)",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Beta_room_id>\",\n  \"date\": \"2026-06-22\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"10:20\",\n  \"attendees\": 3,\n  \"purpose\": \"Quick chat\"\n}"
+      }
+    },
+    {
+      "_id": "req_err_too_long",
+      "containerId": "fold_errors",
+      "name": "17. Booking Too Long (over 3 hours)",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Beta_room_id>\",\n  \"date\": \"2026-06-22\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"14:00\",\n  \"attendees\": 3,\n  \"purpose\": \"All day\"\n}"
+      }
+    },
+    {
+      "_id": "req_err_past_date",
+      "containerId": "fold_errors",
+      "name": "18. Past Date",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Beta_room_id>\",\n  \"date\": \"2024-01-01\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"11:00\",\n  \"attendees\": 3,\n  \"purpose\": \"Time travel\"\n}"
+      }
+    },
+    {
+      "_id": "req_err_far_future",
+      "containerId": "fold_errors",
+      "name": "19. More than 30 Days in Advance",
+      "url": "{{baseUrl}}/api/bookings",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"roomId\": \"<Beta_room_id>\",\n  \"date\": \"2026-09-01\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"11:00\",\n  \"attendees\": 3,\n  \"purpose\": \"Far future\"\n}"
+      }
+    },
+    {
+      "_id": "req_err_delete",
+      "containerId": "fold_errors",
+      "name": "20. DELETE anywhere (should always fail)",
+      "url": "{{baseUrl}}/api/bookings/<any_id>",
+      "method": "DELETE",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": ""
+      }
+    }
+  ]
+}
